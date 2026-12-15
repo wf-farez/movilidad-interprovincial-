@@ -39,7 +39,7 @@ Detalle en [docs/arquitectura.md](docs/arquitectura.md).
 | Parte | Estado |
 |---|---|
 | API (backend/) | Lista: catálogo, búsqueda, boletos, GPS en vivo con ETA, panel de cooperativa, tests |
-| App Flutter (app/) | Pendiente |
+| App Flutter (app/) | Lista: búsqueda, asientos, boletos con QR, seguimiento en vivo, modo conductor |
 | Panel web (web/) | Pendiente |
 | Despliegue | Pendiente |
 
