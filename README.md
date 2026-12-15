@@ -40,7 +40,7 @@ Detalle en [docs/arquitectura.md](docs/arquitectura.md).
 |---|---|
 | API (backend/) | Lista: catálogo, búsqueda, boletos, GPS en vivo con ETA, panel de cooperativa, tests |
 | App Flutter (app/) | Lista: búsqueda, asientos, boletos con QR, seguimiento en vivo, modo conductor |
-| Panel web (web/) | Pendiente |
+| Panel web (web/) | Listo: tablero en vivo, viajes, editor de rutas con OSRM, paradas con Nominatim, flota, comunicados, reportes |
 | Despliegue | Pendiente |
 
 ## Probarlo en local
