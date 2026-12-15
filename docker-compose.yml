@@ -1,0 +1,33 @@
+# Levanta la base de datos y el API para desarrollo local:  docker compose up --build
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: movilidad
+      POSTGRES_USER: movilidad
+      POSTGRES_PASSWORD: movilidad
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U movilidad -d movilidad"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/movilidad
+      DATABASE_USER: movilidad
+      DATABASE_PASSWORD: movilidad
+      JWT_SECRET: solo-para-desarrollo-cambiar-en-produccion-0123456789
+      DEMO_HABILITADO: "true"
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

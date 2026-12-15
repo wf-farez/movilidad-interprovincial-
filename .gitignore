@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.env
+# Flutter / web (siguientes etapas)
+build/
+.dart_tool/
+node_modules/
+dist/

@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: movilidad-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/movilidad}
+    username: ${DATABASE_USER:movilidad}
+    password: ${DATABASE_PASSWORD:movilidad}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+app:
+  jwt:
+    # En producción se define JWT_SECRET (mínimo 32 caracteres).
+    secret: ${JWT_SECRET:solo-para-desarrollo-cambiar-en-produccion-0123456789}
+    duracion: 7d
+    emisor: movilidad-api
+  cors-origins: ${CORS_ORIGINS:http://localhost:*}
+  demo:
+    habilitado: ${DEMO_HABILITADO:true}
+    password: ${DEMO_PASSWORD:demo1234}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
