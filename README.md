@@ -41,25 +41,40 @@ Detalle en [docs/arquitectura.md](docs/arquitectura.md).
 | API (backend/) | Lista: catálogo, búsqueda, boletos, GPS en vivo con ETA, panel de cooperativa, tests |
 | App Flutter (app/) | Lista: búsqueda, asientos, boletos con QR, seguimiento en vivo, modo conductor |
 | Panel web (web/) | Listo: tablero en vivo, viajes, editor de rutas con OSRM, paradas con Nominatim, flota, comunicados, reportes |
-| Despliegue | Pendiente |
+| Docker | Listo: `docker compose up --build` levanta base, API, panel y app |
+| Despliegue público | Pendiente |
 
-## Probarlo en local
+## Probarlo en local con Docker
 
-Requisitos: Docker y Java 21.
+Solo necesitas Docker. Un comando levanta toda la plataforma:
 
 ```bash
 docker compose up --build
-# Swagger: http://localhost:8080/swagger-ui.html
 ```
 
-O solo la base en Docker y el API desde el IDE:
+| Servicio | URL |
+|---|---|
+| Panel de cooperativas (Angular) | http://localhost:4200 |
+| App de pasajeros y conductores (Flutter web) | http://localhost:8081 |
+| API + Swagger | http://localhost:8080/swagger-ui.html |
+| PostgreSQL + PostGIS | localhost:5432 (usuario y clave `movilidad`) |
+
+La primera vez tarda varios minutos porque compila el backend, el panel y la app. Para
+detener todo: `docker compose down` (agrega `-v` para borrar también la base de datos).
+
+La app móvil nativa (Android/iOS) no corre en Docker: se compila con Flutter, ver
+[app/README.md](app/README.md).
+
+### Desarrollo sin Docker para el código
 
 ```bash
-docker compose up db
-cd backend && ./mvnw spring-boot:run
+docker compose up db                       # solo la base de datos
+cd backend && ./mvnw spring-boot:run       # API en :8080
+cd web && npm install && npx ng serve      # panel en :4200
+cd app && flutter run -d chrome            # app
 ```
 
-Tests (levantan PostGIS con Testcontainers):
+Tests del backend (levantan PostGIS con Testcontainers):
 
 ```bash
 cd backend && ./mvnw verify

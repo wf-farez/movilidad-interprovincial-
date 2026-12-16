@@ -1,0 +1,29 @@
+name: docker
+
+# Comprueba que `docker compose up --build` levanta toda la plataforma y responde.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["docker-compose.yml", "**/Dockerfile", "**/docker-*", ".github/workflows/docker.yml"]
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir y levantar
+        run: docker compose up --build -d --wait --wait-timeout 300
+      - name: Probar servicios
+        run: |
+          set -e
+          curl -fsS http://localhost:8080/actuator/health | grep UP
+          curl -fsS "http://localhost:8080/api/publico/rutas" | grep -q "Cuenca"
+          curl -fsS http://localhost:4200/ | grep -q "<app-root"
+          curl -fsS http://localhost:4200/config.js | grep -q "localhost:8080"
+          curl -fsSI http://localhost:4200/maplibre-gl-worker.mjs | grep -i "content-type: text/javascript"
+          curl -fsS http://localhost:4200/viajes | grep -q "<app-root"
+          curl -fsS http://localhost:8081/ | grep -q "flutter"
+          echo "Todo responde"
+      - name: Registros si falla
+        if: failure()
+        run: docker compose logs --no-color | tail -200
