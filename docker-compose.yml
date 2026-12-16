@@ -3,7 +3,10 @@
 #   Panel de cooperativas  http://localhost:4200
 #   App (versión web)      http://localhost:8081
 #   API + Swagger          http://localhost:8080/swagger-ui.html
-#   PostgreSQL + PostGIS   localhost:5432
+#   PostgreSQL + PostGIS   localhost:5433  (5433 para no chocar con un PostgreSQL instalado)
+#
+# Si algún puerto ya está ocupado en tu equipo, cámbialo con variables, por ejemplo:
+#   PANEL_PORT=4300 API_PORT=9090 docker compose up --build
 services:
   db:
     image: postgis/postgis:17-3.5
@@ -12,13 +15,13 @@ services:
       POSTGRES_USER: movilidad
       POSTGRES_PASSWORD: movilidad
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U movilidad -d movilidad"]
       interval: 5s
-      retries: 10
+      retries: 20
 
   api:
     build: ./backend
@@ -33,34 +36,29 @@ services:
       CORS_ORIGINS: http://localhost:*,http://127.0.0.1:*
       DEMO_HABILITADO: "true"
     ports:
-      - "8080:8080"
+      - "${API_PORT:-8080}:8080"
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
       interval: 10s
-      retries: 12
-      start_period: 20s
+      retries: 30
+      start_period: 30s
 
-  # El navegador llama al API directamente, por eso la URL es la del host.
+  # Panel y app son archivos estáticos: arrancan sin esperar al API para que la página
+  # abra siempre; el navegador llama al API directamente en el puerto del host.
   panel:
     build: ./web
     environment:
-      API_URL: http://localhost:8080
-    depends_on:
-      api:
-        condition: service_healthy
+      API_URL: http://localhost:${API_PORT:-8080}
     ports:
-      - "4200:80"
+      - "${PANEL_PORT:-4200}:80"
 
   app:
     build:
       context: ./app
       args:
-        API_URL: http://localhost:8080
-    depends_on:
-      api:
-        condition: service_healthy
+        API_URL: http://localhost:${API_PORT:-8080}
     ports:
-      - "8081:80"
+      - "${APP_PORT:-8081}:80"
 
 volumes:
   pgdata:

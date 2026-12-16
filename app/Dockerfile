@@ -1,5 +1,6 @@
 # Compilación de la app Flutter para web, con el SDK oficial de la versión del proyecto
-FROM debian:bookworm-slim AS build
+# El SDK de Flutter para Linux solo existe para x86_64; en Mac con Apple Silicon se emula.
+FROM --platform=linux/amd64 debian:bookworm-slim AS build
 ARG FLUTTER_VERSION=3.50.3
 RUN apt-get update && apt-get install -y --no-install-recommends curl git xz-utils unzip ca-certificates \
     && rm -rf /var/lib/apt/lists/* \

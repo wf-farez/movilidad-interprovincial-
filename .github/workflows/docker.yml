@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Construir y levantar
-        run: docker compose up --build -d --wait --wait-timeout 300
+        run: docker compose up --build -d --wait --wait-timeout 420
       - name: Probar servicios
         run: |
           set -euo pipefail

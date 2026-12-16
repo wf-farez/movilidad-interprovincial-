@@ -57,10 +57,21 @@ docker compose up --build
 | Panel de cooperativas (Angular) | http://localhost:4200 |
 | App de pasajeros y conductores (Flutter web) | http://localhost:8081 |
 | API + Swagger | http://localhost:8080/swagger-ui.html |
-| PostgreSQL + PostGIS | localhost:5432 (usuario y clave `movilidad`) |
+| PostgreSQL + PostGIS | localhost:5433 (usuario y clave `movilidad`) |
 
 La primera vez tarda varios minutos porque compila el backend, el panel y la app. Para
 detener todo: `docker compose down` (agrega `-v` para borrar también la base de datos).
+
+### Si algo no abre
+
+- Revisa el estado con `docker compose ps`: los cuatro servicios deben estar `running` y el
+  API `healthy` (tarda unos 30 segundos en arrancar).
+- **Puerto ocupado** (error `port is already allocated`): cambia el puerto con una variable,
+  por ejemplo `PANEL_PORT=4300 API_PORT=9090 docker compose up --build`.
+- **Windows:** si clonaste el repositorio antes de este cambio, vuelve a clonarlo o ejecuta
+  `git add --renormalize . && git checkout -- .` para que los scripts tengan finales de línea LF.
+- **Mac con Apple Silicon:** la app Flutter se compila emulando x86_64, así que tarda más.
+- Mira los registros de un servicio con `docker compose logs api` (o `panel`, `app`, `db`).
 
 La app móvil nativa (Android/iOS) no corre en Docker: se compila con Flutter, ver
 [app/README.md](app/README.md).
