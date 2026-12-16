@@ -15,15 +15,17 @@ jobs:
         run: docker compose up --build -d --wait --wait-timeout 300
       - name: Probar servicios
         run: |
-          set -e
-          curl -fsS http://localhost:8080/actuator/health | grep UP
-          curl -fsS "http://localhost:8080/api/publico/rutas" | grep -q "Cuenca"
-          curl -fsS http://localhost:4200/ | grep -q "<app-root"
-          curl -fsS http://localhost:4200/config.js | grep -q "localhost:8080"
-          curl -fsSI http://localhost:4200/maplibre-gl-worker.mjs | grep -i "content-type: text/javascript"
-          curl -fsS http://localhost:4200/viajes | grep -q "<app-root"
-          curl -fsS http://localhost:8081/ | grep -q "flutter"
-          echo "Todo responde"
+          set -euo pipefail
+          revisar() {  # revisar <descripción> <comando>
+            if bash -c "$2"; then echo "OK    $1"; else echo "FALLA $1"; exit 1; fi
+          }
+          revisar "API sana"               "curl -fsS --retry 5 --retry-connrefused http://localhost:8080/actuator/health | grep -q UP"
+          revisar "API con datos demo"     "curl -fsS http://localhost:8080/api/publico/rutas | grep -q Cuenca"
+          revisar "Panel responde"         "curl -fsS --retry 5 --retry-connrefused http://localhost:4200/ | grep -q '<app-root'"
+          revisar "Panel apunta al API"    "curl -fsS http://localhost:4200/config.js | grep -q localhost:8080"
+          revisar "Worker del mapa es JS"  "curl -fsSI http://localhost:4200/maplibre-gl-worker.mjs | grep -qi 'content-type: text/javascript'"
+          revisar "Rutas del panel (SPA)"  "curl -fsS http://localhost:4200/viajes | grep -q '<app-root'"
+          revisar "App Flutter responde"   "curl -fsS --retry 5 --retry-connrefused http://localhost:8081/ | grep -q flutter"
       - name: Registros si falla
         if: failure()
         run: docker compose logs --no-color | tail -200
